@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ParkEase - Basic Parking Management System
 
 ## Requirements
@@ -29,3 +30,6 @@ Open http://127.0.0.1:5000 in your browser.
 This is a local educational demo. It does not include authentication, online payments,
 QR tickets, hardware sensors, or production security. Change `app.secret_key` before
 deploying beyond a local demo.
+=======
+# Parking_Management_System
+>>>>>>> 5e58787b75a2cfb144c37b223a3077c355fe7e7f
