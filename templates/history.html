@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Parking History | ParkEase{% endblock %}
+{% block page_heading %}Parking History{% endblock %}
+{% block content %}
+<section class="welcome-row">
+    <div><h2>Vehicle Records</h2><p>Search and review all parking entries and exits.</p></div>
+</section>
+<section class="panel table-panel">
+    <div class="panel-heading">
+        <div><h3>All Transactions</h3><p>{{ records|length }} record(s) found</p></div>
+        <form class="search-form" method="GET" action="{{ url_for('history') }}">
+            <input type="search" name="q" value="{{ search }}" placeholder="Search vehicle number">
+            <button class="primary-btn small-btn" type="submit">Search</button>
+            {% if search %}<a class="clear-link" href="{{ url_for('history') }}">Clear</a>{% endif %}
+        </form>
+    </div>
+    {% if records %}
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>VEHICLE</th><th>TYPE</th><th>SLOT</th><th>ENTRY</th><th>EXIT</th><th>HOURS</th><th>FEE</th><th>STATUS</th></tr></thead>
+            <tbody>
+            {% for v in records %}
+            <tr>
+                <td class="vehicle-cell">{{ v.vehicle_number }}</td>
+                <td>{{ v.vehicle_type }}</td>
+                <td><span class="slot-tag">P-{{ "%02d"|format(v.slot_number) }}</span></td>
+                <td>{{ v.entry_time }}</td>
+                <td>{{ v.exit_time or '—' }}</td>
+                <td>{{ v.duration_hours if v.duration_hours else '—' }}</td>
+                <td>{{ v.fee|currency }}</td>
+                <td><span class="status-tag {{ 'status-parked' if v.status == 'Parked' else 'status-exited' }}">{{ v.status }}</span></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><span>⌕</span><strong>No matching records</strong><p>Try another vehicle number.</p></div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | ParkEase{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+{% block content %}
+<section class="welcome-row">
+    <div>
+        <h2>Welcome back, Admin</h2>
+        <p>Here is what's happening in your parking area today.</p>
+    </div>
+    <div class="rate-chip">Parking rate <strong>₹{{ 20 }} / hour</strong></div>
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card">
+        <div class="stat-top"><span>Total Slots</span><span class="stat-icon purple">▦</span></div>
+        <div class="stat-number">{{ total_slots }}</div><div class="stat-note">Parking capacity</div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span>Occupied Slots</span><span class="stat-icon orange">▣</span></div>
+        <div class="stat-number">{{ parked_count }}</div><div class="stat-note">Currently parked</div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span>Available Slots</span><span class="stat-icon green">✓</span></div>
+        <div class="stat-number">{{ available_count }}</div><div class="stat-note">Ready for vehicles</div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span>Total Revenue</span><span class="stat-icon blue">₹</span></div>
+        <div class="stat-number">{{ revenue|currency }}</div><div class="stat-note">Completed parking only</div>
+    </article>
+</section>
+
+<section class="content-grid">
+    <div class="panel">
+        <div class="panel-heading">
+            <div><h3>Parking Slot Overview</h3><p>Live status of all parking spaces</p></div>
+            <div class="legend"><span class="legend-free"></span> Available <span class="legend-busy"></span> Occupied</div>
+        </div>
+        <div class="slot-grid">
+            {% for slot in slots %}
+            <div class="slot {% if slot.occupied %}occupied{% else %}available{% endif %}">
+                <span class="slot-symbol">{% if slot.occupied %}🚘{% else %}P{% endif %}</span>
+                <strong>Slot {{ slot.number }}</strong>
+                <small>{% if slot.occupied %}Occupied{% else %}Available{% endif %}</small>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="panel entry-panel">
+        <div class="panel-heading">
+            <div><h3>Vehicle Entry</h3><p>Register a new vehicle</p></div>
+            <span class="entry-icon">＋</span>
+        </div>
+        <form action="{{ url_for('vehicle_entry') }}" method="POST" class="entry-form">
+            <label for="vehicle_number">Vehicle Number</label>
+            <input id="vehicle_number" name="vehicle_number" type="text"
+                   placeholder="e.g. TN01AB1234" maxlength="20" required>
+            <label for="vehicle_type">Vehicle Type</label>
+            <select id="vehicle_type" name="vehicle_type" required>
+                <option value="Car">Car</option>
+                <option value="Bike">Bike</option>
+                <option value="Van">Van</option>
+            </select>
+            <button class="primary-btn" type="submit">＋ Add Vehicle</button>
+            <div class="form-hint">A free slot will be assigned automatically.</div>
+        </form>
+    </div>
+</section>
+
+<section class="panel table-panel">
+    <div class="panel-heading">
+        <div><h3>Currently Parked Vehicles</h3><p>Vehicles currently using a parking slot</p></div>
+        <span class="count-pill">{{ parked_count }} vehicles</span>
+    </div>
+    {% if active_vehicles %}
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>VEHICLE NUMBER</th><th>TYPE</th><th>SLOT</th><th>ENTRY TIME</th><th>ACTION</th></tr></thead>
+            <tbody>
+            {% for v in active_vehicles %}
+            <tr>
+                <td class="vehicle-cell">{{ v.vehicle_number }}</td>
+                <td>{{ v.vehicle_type }}</td>
+                <td><span class="slot-tag">P-{{ "%02d"|format(v.slot_number) }}</span></td>
+                <td>{{ v.entry_time }}</td>
+                <td>
+                    <form action="{{ url_for('vehicle_exit', vehicle_id=v.id) }}" method="POST"
+                          onsubmit="return confirm('Confirm vehicle checkout?');">
+                        <button class="exit-btn" type="submit">Check out →</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><span>🚗</span><strong>No vehicles parked</strong><p>New vehicle entries will appear here.</p></div>
+    {% endif %}
+</section>
+
+<section class="panel table-panel">
+    <div class="panel-heading">
+        <div><h3>Recent Activity</h3><p>Latest parking transactions</p></div>
+        <a class="text-link" href="{{ url_for('history') }}">View all →</a>
+    </div>
+    {% if recent %}
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>VEHICLE NUMBER</th><th>ENTRY TIME</th><th>STATUS</th><th>FEE</th></tr></thead>
+            <tbody>
+            {% for v in recent %}
+            <tr>
+                <td class="vehicle-cell">{{ v.vehicle_number }}</td>
+                <td>{{ v.entry_time }}</td>
+                <td><span class="status-tag {{ 'status-parked' if v.status == 'Parked' else 'status-exited' }}">{{ v.status }}</span></td>
+                <td>{{ v.fee|currency }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state compact"><p>No activity yet.</p></div>
+    {% endif %}
+</section>
+{% endblock %}
